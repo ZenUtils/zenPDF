@@ -1,0 +1,26 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ekkFfFBPf2IyD023rWAPO"
+uri = "file://screenshots/play-store/1-home.png"
+type = "image"
+title = "Screenshot 1 — Home screen"
+
+[[outputs]]
+id = "Abq-U-9guocWuXuafP94q"
+uri = "file://screenshots/play-store/2-merge.png"
+type = "image"
+title = "Screenshot 2 — Merge PDFs"
+
+[[outputs]]
+id = "8JJTf4G-QR_bNmBaT2XW0"
+uri = "file://screenshots/play-store/3-image-to-pdf.png"
+type = "image"
+title = "Screenshot 3 — Image to PDF"
+
+[[outputs]]
+id = "auTMXfqGC1GNwcMGsRCFI"
+uri = "file://screenshots/play-store/4-compress.png"
+type = "image"
+title = "Screenshot 4 — Compress PDF"

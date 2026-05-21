@@ -2,28 +2,108 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1a2235" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover" />
+
+    <!-- PWA / standalone display -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ZenPDF" />
+
+    <!-- Theme colors — dark graphite matches the manifest theme_color -->
+    <meta name="theme-color" content="#1a2235" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1a2235" />
+
+    <!-- Prevent browser UI from overlaying content on notched / island devices -->
     <meta name="format-detection" content="telephone=no" />
+
+    <!-- Prevent double-tap zoom on Android Chrome -->
+    <meta name="HandheldFriendly" content="true" />
+    <meta name="MobileOptimized" content="width" />
+
     <title>ZenPDF</title>
     <meta name="description" content="ZenPDF — Merge PDFs, convert images to PDF, and compress files. Works offline. Your files never leave your device." />
-    <meta name="robots" content="index, follow" />
+
+    <!-- Apple touch icon (iOS home screen) -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Favicon — vite-plugin-pwa injects the manifest link automatically -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+
+    <!-- Open Graph -->
     <meta property="og:title" content="ZenPDF" />
     <meta property="og:description" content="Merge, convert, and compress PDFs. Works offline. Your files never leave your device." />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ZenPDF" />
-    <meta name="twitter:description" content="Merge, convert, and compress PDFs. Works offline. Your files never leave your device." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Fonts — preconnect first to reduce latency -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <!--
+      Splash overlay — shown instantly before React paints.
+      Matches the PWA manifest background_color (#f3f4f7) so the
+      transition from the OS splash screen is seamless.
+      Faded out by main.tsx after the first React render.
+    -->
+    <div
+      id="splash-overlay"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #f3f4f7;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      "
+    >
+      <!-- Z logo tile — mirrors the app icon gradient exactly -->
+      <div
+        style="
+          width: 80px;
+          height: 80px;
+          border-radius: 20px;
+          background: linear-gradient(135deg, #3b82c4 0%, #1e4f8a 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 8px 28px rgba(30, 79, 138, 0.30);
+          margin-bottom: 20px;
+        "
+      >
+        <svg width="40" height="26" viewBox="0 0 40 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M2 2H38L2 24H38" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p
+        style="
+          margin: 0;
+          font-size: 24px;
+          font-weight: 700;
+          color: #1a2235;
+          letter-spacing: -0.4px;
+          font-family: Inter, system-ui, -apple-system, sans-serif;
+        "
+      >ZenPDF</p>
+      <p
+        style="
+          margin: 6px 0 0;
+          font-size: 13px;
+          font-weight: 400;
+          color: #6b7280;
+          font-family: Inter, system-ui, -apple-system, sans-serif;
+          letter-spacing: 0.1px;
+        "
+      >PDF tools, offline</p>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
