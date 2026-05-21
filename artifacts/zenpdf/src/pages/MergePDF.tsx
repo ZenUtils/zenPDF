@@ -75,11 +75,11 @@ export default function MergePDF() {
       exit={{ opacity: 0, x: -20 }}
       className="flex flex-col h-full min-h-[100dvh] bg-background"
     >
-      <header className="flex items-center px-4 py-4 border-b border-border/50 sticky top-0 bg-background/80 backdrop-blur-md z-10">
-        <Link href="/" className="p-2 -ml-2 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+      <header className="flex items-center px-4 py-4 border-b border-border sticky top-0 bg-background/90 backdrop-blur-md z-10">
+        <Link href="/" className="p-2 -ml-2 rounded-full text-muted-foreground hover:bg-accent/80 hover:text-foreground transition-colors">
           <ArrowLeft size={24} />
         </Link>
-        <h1 className="text-xl font-semibold ml-2">Merge PDFs</h1>
+        <h1 className="text-xl font-semibold ml-2 text-foreground">Merge PDFs</h1>
       </header>
 
       <main className="flex-1 p-6 flex flex-col">
@@ -91,7 +91,10 @@ export default function MergePDF() {
               animate={{ opacity: 1, scale: 1 }}
               className="flex flex-col items-center justify-center flex-1 text-center py-12"
             >
-              <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
+              <div 
+                className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
+                style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 85%))', color: 'hsl(215 65% 45%)' }}
+              >
                 <CheckCircle2 size={40} />
               </div>
               <h2 className="text-2xl font-bold mb-2">Merged Successfully</h2>
@@ -148,7 +151,8 @@ export default function MergePDF() {
           <Button 
             onClick={handleMerge} 
             disabled={items.length < 2 || isProcessing}
-            className="w-full min-h-[56px] text-lg rounded-xl font-medium shadow-sm"
+            className="w-full min-h-[56px] text-lg rounded-xl font-medium"
+            style={{ background: 'linear-gradient(135deg, hsl(215 65% 52%) 0%, hsl(215 65% 42%) 100%)', boxShadow: '0 4px 14px rgba(43, 108, 176, 0.30)' }}
           >
             {isProcessing ? (
               <>

@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { UploadCloud } from "lucide-react";
+import { UploadCloud, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface FileDropZoneProps {
@@ -58,8 +58,8 @@ export default function FileDropZone({
       className={cn(
         "relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-2xl cursor-pointer transition-colors duration-200 min-h-[200px]",
         isDragging 
-          ? "border-primary bg-primary/5" 
-          : "border-border hover:border-primary/50 hover:bg-accent/50",
+          ? "border-primary bg-accent/40" 
+          : "border-border hover:border-primary/60 hover:bg-accent/50",
         className
       )}
     >
@@ -72,7 +72,10 @@ export default function FileDropZone({
         className="hidden"
       />
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="p-4 rounded-full bg-accent text-primary">
+        <div 
+          className="p-4 rounded-full text-primary"
+          style={{ background: 'linear-gradient(135deg, hsl(215 65% 96%), hsl(215 65% 90%))' }}
+        >
           <UploadCloud size={32} strokeWidth={1.5} />
         </div>
         <div>
@@ -80,6 +83,9 @@ export default function FileDropZone({
           <p className="text-sm text-muted-foreground mt-1">
             {multiple ? "You can select multiple files" : "Select one file to continue"}
           </p>
+          <span className="inline-flex items-center gap-1 mt-2 text-xs text-primary/70 font-medium">
+            <Lock size={11} /> Processed locally
+          </span>
         </div>
       </div>
     </div>

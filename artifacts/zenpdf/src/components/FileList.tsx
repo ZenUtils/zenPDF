@@ -25,9 +25,10 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
           <Reorder.Item 
             key={item.id} 
             value={item}
-            className="flex items-center gap-3 p-3 bg-card border border-border/50 rounded-xl shadow-sm cursor-grab active:cursor-grabbing"
+            className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl cursor-grab active:cursor-grabbing"
+            style={{ boxShadow: '0 1px 2px rgba(30,35,48,0.06)' }}
           >
-            <div className="text-muted-foreground flex-shrink-0">
+            <div className="text-muted-foreground/60 flex-shrink-0">
               <GripVertical size={20} />
             </div>
             
@@ -36,7 +37,10 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
                 <img src={item.previewUrl} alt="thumbnail" className="w-full h-full object-cover" />
               </div>
             ) : (
-              <div className="w-10 h-10 rounded-lg bg-accent text-primary flex items-center justify-center flex-shrink-0">
+              <div 
+                className="w-10 h-10 rounded-lg text-primary flex items-center justify-center flex-shrink-0"
+                style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 88%))' }}
+              >
                 <FileText size={20} />
               </div>
             )}
@@ -48,7 +52,7 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
             
             <button 
               onClick={(e) => { e.stopPropagation(); onRemove(item.id); }}
-              className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-colors"
+              className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/8 rounded-lg transition-colors"
               aria-label="Remove file"
             >
               <Trash2 size={18} />
@@ -63,13 +67,20 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
   return (
     <div className="flex flex-col gap-3">
       {items.map((item) => (
-        <div key={item.id} className="flex items-center gap-3 p-3 bg-card border border-border/50 rounded-xl shadow-sm">
+        <div 
+          key={item.id} 
+          className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl"
+          style={{ boxShadow: '0 1px 2px rgba(30,35,48,0.06)' }}
+        >
           {showThumbnails && item.previewUrl ? (
             <div className="w-12 h-12 rounded bg-muted overflow-hidden flex-shrink-0 border border-border/50">
               <img src={item.previewUrl} alt="thumbnail" className="w-full h-full object-cover" />
             </div>
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-accent text-primary flex items-center justify-center flex-shrink-0">
+            <div 
+              className="w-10 h-10 rounded-lg text-primary flex items-center justify-center flex-shrink-0"
+              style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 88%))' }}
+            >
               <FileText size={20} />
             </div>
           )}
@@ -81,7 +92,7 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
           
           <button 
             onClick={() => onRemove(item.id)}
-            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full transition-colors"
+            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/8 rounded-lg transition-colors"
             aria-label="Remove file"
           >
             <Trash2 size={18} />
