@@ -157,7 +157,7 @@ export default function ImageToPDF() {
                     <FileList 
                       items={items} 
                       onRemove={handleRemove} 
-                      onReorder={setItems}
+                      onReorder={(newItems) => setItems(newItems as FileItem[])}
                       showThumbnails
                     />
                   </div>

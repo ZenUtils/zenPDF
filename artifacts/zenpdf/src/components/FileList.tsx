@@ -25,20 +25,24 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
           <Reorder.Item 
             key={item.id} 
             value={item}
-            className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl cursor-grab active:cursor-grabbing"
+            className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl cursor-grab active:cursor-grabbing select-none"
             style={{ boxShadow: '0 1px 2px rgba(30,35,48,0.06)' }}
           >
-            <div className="text-muted-foreground/60 flex-shrink-0">
+            <div
+              className="text-muted-foreground/60 flex-shrink-0 p-1"
+              style={{ touchAction: 'none' }}
+              data-testid="drag-handle"
+            >
               <GripVertical size={20} />
             </div>
             
             {showThumbnails && item.previewUrl ? (
-              <div className="w-12 h-12 rounded bg-muted overflow-hidden flex-shrink-0 border border-border/50">
+              <div className="w-12 h-12 rounded bg-muted overflow-hidden flex-shrink-0 border border-border">
                 <img src={item.previewUrl} alt="thumbnail" className="w-full h-full object-cover" />
               </div>
             ) : (
-              <div 
-                className="w-10 h-10 rounded-lg text-primary flex items-center justify-center flex-shrink-0"
+              <div
+                className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-primary"
                 style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 88%))' }}
               >
                 <FileText size={20} />
@@ -52,8 +56,12 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
             
             <button 
               onClick={(e) => { e.stopPropagation(); onRemove(item.id); }}
-              className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/8 rounded-lg transition-colors"
+              className={cn(
+                "p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors",
+                "min-w-[36px] min-h-[36px] flex items-center justify-center"
+              )}
               aria-label="Remove file"
+              data-testid={`remove-file-${item.id}`}
             >
               <Trash2 size={18} />
             </button>
@@ -63,22 +71,21 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
     );
   }
 
-  // Non-reorderable list
   return (
     <div className="flex flex-col gap-3">
       {items.map((item) => (
-        <div 
-          key={item.id} 
+        <div
+          key={item.id}
           className="flex items-center gap-3 p-3 bg-card border border-border rounded-xl"
           style={{ boxShadow: '0 1px 2px rgba(30,35,48,0.06)' }}
         >
           {showThumbnails && item.previewUrl ? (
-            <div className="w-12 h-12 rounded bg-muted overflow-hidden flex-shrink-0 border border-border/50">
+            <div className="w-12 h-12 rounded bg-muted overflow-hidden flex-shrink-0 border border-border">
               <img src={item.previewUrl} alt="thumbnail" className="w-full h-full object-cover" />
             </div>
           ) : (
-            <div 
-              className="w-10 h-10 rounded-lg text-primary flex items-center justify-center flex-shrink-0"
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-primary"
               style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 88%))' }}
             >
               <FileText size={20} />
@@ -92,8 +99,12 @@ export default function FileList({ items, onReorder, onRemove, showThumbnails = 
           
           <button 
             onClick={() => onRemove(item.id)}
-            className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/8 rounded-lg transition-colors"
+            className={cn(
+              "p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors",
+              "min-w-[36px] min-h-[36px] flex items-center justify-center"
+            )}
             aria-label="Remove file"
+            data-testid={`remove-file-${item.id}`}
           >
             <Trash2 size={18} />
           </button>

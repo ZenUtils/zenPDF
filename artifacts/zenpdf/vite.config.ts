@@ -5,20 +5,23 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 const rawPort = process.env.PORT;
+const isCapacitorBuild = process.env.CAPACITOR_BUILD === "true";
 
-if (!rawPort) {
+// PORT is only required for dev/preview server, not for Capacitor static builds
+if (!rawPort && !isCapacitorBuild) {
   throw new Error(
     "PORT environment variable is required but was not provided.",
   );
 }
 
-const port = Number(rawPort);
+const port = rawPort ? Number(rawPort) : 3000;
 
-if (Number.isNaN(port) || port <= 0) {
+if (!isCapacitorBuild && (Number.isNaN(port) || port <= 0)) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
+// BASE_PATH defaults to "/" for Capacitor builds (static file serving)
+const basePath = process.env.BASE_PATH ?? (isCapacitorBuild ? "/" : undefined);
 
 if (!basePath) {
   throw new Error(
@@ -31,7 +34,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    runtimeErrorOverlay(),
+    ...(!isCapacitorBuild ? [runtimeErrorOverlay()] : []),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [
@@ -57,6 +60,16 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // Improve chunk splitting for better mobile loading
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'pdf-lib': ['pdf-lib'],
+          'vendor': ['react', 'react-dom'],
+          'motion': ['framer-motion'],
+        },
+      },
+    },
   },
   server: {
     port,

@@ -147,8 +147,24 @@
 @layer base {
   * {
     @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    overscroll-behavior: none;
+    scroll-behavior: smooth;
   }
   body {
     @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+  /* Prevent text selection on drag handles and file list items */
+  [data-testid="drag-handle"] {
+    touch-action: none;
+    user-select: none;
   }
 }

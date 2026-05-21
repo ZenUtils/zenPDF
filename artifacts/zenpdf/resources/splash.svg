@@ -1,0 +1,17 @@
+<svg width="2732" height="2732" viewBox="0 0 2732 2732" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="2732" height="2732" fill="#f3f4f7"/>
+  <!-- Centered icon -->
+  <g transform="translate(1116, 1116)">
+    <rect width="500" height="500" rx="110" fill="url(#bg)"/>
+    <path d="M140 146H360L152 354H360" stroke="white" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- App name -->
+  <text x="1366" y="1720" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="72" font-weight="600" fill="#1e2330" letter-spacing="-1">ZenPDF</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82c4"/>
+      <stop offset="100%" stop-color="#1e4f8a"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -33,7 +33,6 @@ export default function FileDropZone({
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       const files = Array.from(e.dataTransfer.files);
       onFilesSelected(files);
@@ -44,22 +43,31 @@ export default function FileDropZone({
     if (e.target.files && e.target.files.length > 0) {
       const files = Array.from(e.target.files);
       onFilesSelected(files);
-      // Reset input so the same file can be selected again if needed
+      // Reset so the same file can be re-selected
       if (inputRef.current) inputRef.current.value = '';
     }
   }, [onFilesSelected]);
 
+  const handleClick = useCallback(() => {
+    inputRef.current?.click();
+  }, []);
+
   return (
     <div
-      onClick={() => inputRef.current?.click()}
+      onClick={handleClick}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === 'Enter' || e.key === ' ' ? handleClick() : undefined}
+      aria-label={label}
+      data-testid="file-drop-zone"
       className={cn(
-        "relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-2xl cursor-pointer transition-colors duration-200 min-h-[200px]",
-        isDragging 
-          ? "border-primary bg-accent/40" 
-          : "border-border hover:border-primary/60 hover:bg-accent/50",
+        "relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-2xl cursor-pointer transition-colors duration-200 min-h-[200px] select-none",
+        isDragging
+          ? "border-primary bg-accent/40"
+          : "border-border hover:border-primary/60 hover:bg-accent/30",
         className
       )}
     >
@@ -70,9 +78,10 @@ export default function FileDropZone({
         multiple={multiple}
         onChange={handleFileSelect}
         className="hidden"
+        aria-hidden="true"
       />
       <div className="flex flex-col items-center gap-4 text-center">
-        <div 
+        <div
           className="p-4 rounded-full text-primary"
           style={{ background: 'linear-gradient(135deg, hsl(215 65% 96%), hsl(215 65% 90%))' }}
         >
@@ -83,8 +92,9 @@ export default function FileDropZone({
           <p className="text-sm text-muted-foreground mt-1">
             {multiple ? "You can select multiple files" : "Select one file to continue"}
           </p>
-          <span className="inline-flex items-center gap-1 mt-2 text-xs text-primary/70 font-medium">
-            <Lock size={11} /> Processed locally
+          <span className="inline-flex items-center gap-1 mt-3 text-xs text-primary/70 font-medium">
+            <Lock size={11} />
+            Processed locally on your device
           </span>
         </div>
       </div>
