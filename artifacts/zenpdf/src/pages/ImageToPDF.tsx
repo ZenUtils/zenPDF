@@ -71,6 +71,7 @@ export default function ImageToPDF() {
     try {
       const bytes = await imagesToPDF(items.map(i => i.file));
       setResultBytes(bytes);
+      window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
       toast({
         title: "Conversion failed",

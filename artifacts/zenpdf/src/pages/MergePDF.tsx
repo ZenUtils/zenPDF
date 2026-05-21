@@ -53,6 +53,7 @@ export default function MergePDF() {
     try {
       const bytes = await mergePDFs(items.map(i => i.file));
       setResultBytes(bytes);
+      window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
       toast({
         title: "Merge failed",

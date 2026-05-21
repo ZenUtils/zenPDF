@@ -45,6 +45,7 @@ export default function CompressPDF() {
     try {
       const bytes = await compressPDF(fileItem.file);
       setResultBytes(bytes);
+      window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
       toast({
         title: "Compression failed",

@@ -9,6 +9,8 @@ import Home from "./pages/Home";
 import MergePDF from "./pages/MergePDF";
 import ImageToPDF from "./pages/ImageToPDF";
 import CompressPDF from "./pages/CompressPDF";
+import { InstallBanner } from "./components/InstallBanner";
+import { useInstallPrompt } from "./hooks/useInstallPrompt";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +29,8 @@ function Router() {
 }
 
 function App() {
+  const { showBanner, handleInstall, handleDismiss } = useInstallPrompt();
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -36,6 +40,13 @@ function App() {
               <Router />
             </div>
           </div>
+
+          {/* Install banner — fixed overlay, clear of the card's overflow:hidden */}
+          <InstallBanner
+            show={showBanner}
+            onInstall={handleInstall}
+            onDismiss={handleDismiss}
+          />
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
