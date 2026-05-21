@@ -1,70 +1,95 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowLeft, Loader2, CheckCircle2, ArrowRight } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2, ArrowRight, FileText, Download, Share2, Check } from "lucide-react";
 import FileDropZone from "@/components/FileDropZone";
 import { Button } from "@/components/ui/button";
-import { compressPDF, downloadFile, formatFileSize } from "@/lib/pdf-utils";
+import { compressPDF, formatFileSize } from "@/lib/pdf-utils";
+import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
-import { FileText } from "lucide-react";
 
 interface FileItem {
   id: string;
   file: File;
 }
 
+const GRADIENT_BTN = {
+  background: 'linear-gradient(135deg, hsl(215 65% 52%) 0%, hsl(215 65% 42%) 100%)',
+  boxShadow: '0 4px 14px rgba(43, 108, 176, 0.30)',
+};
+
 export default function CompressPDF() {
   const [fileItem, setFileItem] = useState<FileItem | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [resultSize, setResultSize] = useState<number | null>(null);
+  const [resultBytes, setResultBytes] = useState<Uint8Array | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const [savedConfirm, setSavedConfirm] = useState(false);
   const { toast } = useToast();
+
+  const resultFilename = fileItem ? `compressed-${fileItem.file.name}` : 'compressed.pdf';
 
   const handleFilesSelected = (files: File[]) => {
     const validFile = files.find(f => f.type === 'application/pdf');
-    
     if (!validFile) {
-      toast({
-        title: "Invalid file",
-        description: "Please select a PDF file.",
-        variant: "destructive"
-      });
+      toast({ title: "Invalid file", description: "Please select a PDF file.", variant: "destructive" });
       return;
     }
-
-    setFileItem({
-      id: Math.random().toString(36).substring(7),
-      file: validFile
-    });
-    setResultSize(null);
+    setFileItem({ id: Math.random().toString(36).substring(7), file: validFile });
+    setResultBytes(null);
   };
 
   const handleCompress = async () => {
     if (!fileItem) return;
-    
     setIsProcessing(true);
     try {
-      const compressedBytes = await compressPDF(fileItem.file);
-      setResultSize(compressedBytes.length);
-      downloadFile(compressedBytes, `compressed-${fileItem.file.name}`);
-    } catch (error) {
-      console.error("Compress error:", error);
+      const bytes = await compressPDF(fileItem.file);
+      setResultBytes(bytes);
+    } catch {
       toast({
         title: "Compression failed",
         description: "There was an error compressing your PDF. It might be encrypted or already fully compressed.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const handleSave = async () => {
+    if (!resultBytes) return;
+    setIsSaving(true);
+    try {
+      await savePDF(resultBytes, resultFilename);
+      setSavedConfirm(true);
+      setTimeout(() => setSavedConfirm(false), 2500);
+    } catch {
+      toast({ title: "Save failed", description: "Could not save the file.", variant: "destructive" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!resultBytes) return;
+    setIsSharing(true);
+    try {
+      await sharePDF(resultBytes, resultFilename);
+    } catch {
+      // Share cancelled or unavailable — silent
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   const handleReset = () => {
     setFileItem(null);
-    setResultSize(null);
+    setResultBytes(null);
+    setSavedConfirm(false);
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
@@ -79,48 +104,83 @@ export default function CompressPDF() {
 
       <main className="flex-1 p-6 flex flex-col">
         <AnimatePresence mode="wait">
-          {resultSize !== null && fileItem ? (
-            <motion.div 
+          {resultBytes && fileItem ? (
+            <motion.div
               key="success"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="flex flex-col items-center justify-center flex-1 text-center py-12"
+              exit={{ opacity: 0 }}
+              className="flex flex-col items-center justify-center flex-1 text-center py-10"
             >
-              <div 
+              <div
                 className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
                 style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 85%))', color: 'hsl(215 65% 45%)' }}
               >
                 <CheckCircle2 size={40} />
               </div>
-              <h2 className="text-2xl font-bold mb-2">Compressed Successfully</h2>
-              <p className="text-muted-foreground mb-8 max-w-[280px]">
-                Your file has been optimized and downloaded.
+              <h2 className="text-2xl font-bold mb-2">Ready</h2>
+              <p className="text-muted-foreground mb-6 max-w-[260px] text-sm leading-relaxed">
+                Your PDF has been optimised. Save it to your device or share it directly.
               </p>
-              
-              <div className="bg-card border border-border/50 rounded-2xl p-6 w-full max-w-xs flex items-center justify-between mb-8 shadow-sm">
+
+              {/* Size comparison */}
+              <div className="bg-card border border-border rounded-2xl p-5 w-full max-w-xs flex items-center justify-between mb-6"
+                style={{ boxShadow: '0 1px 3px rgba(30,35,48,0.07)' }}>
                 <div className="text-center flex-1">
                   <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Original</p>
                   <p className="font-semibold text-lg">{formatFileSize(fileItem.file.size)}</p>
                 </div>
-                <div className="text-muted-foreground">
-                  <ArrowRight size={20} />
+                <div className="text-muted-foreground/50 px-2">
+                  <ArrowRight size={18} />
                 </div>
                 <div className="text-center flex-1">
-                  <p className="text-xs text-primary uppercase tracking-wider mb-1">New Size</p>
-                  <p className="font-semibold text-lg text-primary">{formatFileSize(resultSize)}</p>
+                  <p className="text-xs text-primary uppercase tracking-wider mb-1">Compressed</p>
+                  <p className="font-semibold text-lg text-primary">{formatFileSize(resultBytes.length)}</p>
                 </div>
               </div>
 
-              <Button 
-                onClick={handleReset}
-                variant="outline" 
-                className="min-h-[56px] px-8 text-base rounded-xl"
-              >
-                Compress another file
-              </Button>
+              <div className="w-full max-w-xs flex flex-col gap-3">
+                <Button
+                  onClick={handleSave}
+                  disabled={isSaving || isSharing}
+                  data-testid="button-save"
+                  className="w-full min-h-[56px] text-base rounded-xl font-medium gap-2"
+                  style={savedConfirm ? undefined : GRADIENT_BTN}
+                >
+                  {isSaving ? (
+                    <><Loader2 className="h-5 w-5 animate-spin" /> Saving...</>
+                  ) : savedConfirm ? (
+                    <><Check className="h-5 w-5 text-green-500" /> <span className="text-green-600 font-semibold">Saved!</span></>
+                  ) : (
+                    <><Download className="h-5 w-5" /> Save to Downloads</>
+                  )}
+                </Button>
+
+                <Button
+                  onClick={handleShare}
+                  disabled={isSaving || isSharing}
+                  variant="outline"
+                  data-testid="button-share"
+                  className="w-full min-h-[56px] text-base rounded-xl font-medium gap-2"
+                >
+                  {isSharing ? (
+                    <><Loader2 className="h-5 w-5 animate-spin" /> Sharing...</>
+                  ) : (
+                    <><Share2 className="h-5 w-5" /> Share</>
+                  )}
+                </Button>
+
+                <button
+                  onClick={handleReset}
+                  data-testid="button-start-over"
+                  className="mt-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
+                >
+                  Compress another file
+                </button>
+              </div>
             </motion.div>
           ) : (
-            <motion.div 
+            <motion.div
               key="editor"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -128,28 +188,31 @@ export default function CompressPDF() {
               className="flex flex-col flex-1"
             >
               {!fileItem ? (
-                <FileDropZone 
-                  onFilesSelected={handleFilesSelected} 
-                  accept="application/pdf" 
+                <FileDropZone
+                  onFilesSelected={handleFilesSelected}
+                  accept="application/pdf"
                   label="Select a PDF to compress"
                 />
               ) : (
                 <div className="flex-1 flex flex-col items-center justify-center">
-                  <div className="bg-card border border-border/50 rounded-2xl p-8 w-full max-w-xs shadow-sm flex flex-col items-center text-center">
-                    <div className="w-16 h-16 rounded-xl bg-accent text-primary flex items-center justify-center mb-4">
+                  <div
+                    className="bg-card border border-border rounded-2xl p-8 w-full max-w-xs flex flex-col items-center text-center"
+                    style={{ boxShadow: '0 1px 3px rgba(30,35,48,0.07)' }}
+                  >
+                    <div
+                      className="w-16 h-16 rounded-xl flex items-center justify-center mb-4 text-primary"
+                      style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 88%))' }}
+                    >
                       <FileText size={32} />
                     </div>
                     <p className="font-semibold text-foreground truncate w-full mb-1">{fileItem.file.name}</p>
                     <p className="text-sm text-muted-foreground mb-6">{formatFileSize(fileItem.file.size)}</p>
-                    
-                    <Button 
-                      onClick={handleReset} 
-                      variant="ghost" 
-                      className="text-muted-foreground"
-                      size="sm"
+                    <button
+                      onClick={handleReset}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
                       Choose a different file
-                    </Button>
+                    </button>
                   </div>
                 </div>
               )}
@@ -158,19 +221,17 @@ export default function CompressPDF() {
         </AnimatePresence>
       </main>
 
-      {!resultSize && fileItem && (
+      {!resultBytes && fileItem && (
         <div className="p-4 border-t border-border/50 bg-background/80 backdrop-blur-md sticky bottom-0">
-          <Button 
-            onClick={handleCompress} 
+          <Button
+            onClick={handleCompress}
             disabled={isProcessing}
+            data-testid="button-compress"
             className="w-full min-h-[56px] text-lg rounded-xl font-medium"
-            style={{ background: 'linear-gradient(135deg, hsl(215 65% 52%) 0%, hsl(215 65% 42%) 100%)', boxShadow: '0 4px 14px rgba(43, 108, 176, 0.30)' }}
+            style={GRADIENT_BTN}
           >
             {isProcessing ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Compressing...
-              </>
+              <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Compressing...</>
             ) : (
               "Compress PDF"
             )}
