@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowLeft, Loader2, CheckCircle2, ArrowRight, FileText, Download, Share2, Check } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2, ArrowRight, FileText, Download, Share2, Check, Info } from "lucide-react";
 import FileDropZone from "@/components/FileDropZone";
 import { Button } from "@/components/ui/button";
+import { FeedbackLink } from "@/components/FeedbackLink";
 import { compressPDF, formatFileSize } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -28,6 +29,13 @@ export default function CompressPDF() {
   const { toast } = useToast();
 
   const resultFilename = fileItem ? `compressed-${fileItem.file.name}` : 'compressed.pdf';
+
+  // True when the output is within 3 % of the original — PDF was already compressed.
+  const savingsRatio =
+    fileItem && resultBytes
+      ? (fileItem.file.size - resultBytes.length) / fileItem.file.size
+      : 0;
+  const isAlreadyOptimized = savingsRatio < 0.03;
 
   const handleFilesSelected = (files: File[]) => {
     const validFile = files.find(f => f.type === 'application/pdf');
@@ -113,20 +121,38 @@ export default function CompressPDF() {
               exit={{ opacity: 0 }}
               className="flex flex-col items-center justify-center flex-1 text-center py-10"
             >
-              <div
-                className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-                style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 85%))', color: 'hsl(215 65% 45%)' }}
-              >
-                <CheckCircle2 size={40} />
-              </div>
-              <h2 className="text-2xl font-bold mb-2">Ready</h2>
-              <p className="text-muted-foreground mb-6 max-w-[260px] text-sm leading-relaxed">
-                Your PDF has been optimised. Save it to your device or share it directly.
+              {isAlreadyOptimized ? (
+                /* ── Already-optimised state ── */
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
+                  style={{ background: 'linear-gradient(135deg, hsl(38 92% 95%), hsl(38 92% 86%))', color: 'hsl(38 80% 45%)' }}
+                >
+                  <Info size={40} />
+                </div>
+              ) : (
+                /* ── Successful compression state ── */
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
+                  style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 85%))', color: 'hsl(215 65% 45%)' }}
+                >
+                  <CheckCircle2 size={40} />
+                </div>
+              )}
+
+              <h2 className="text-2xl font-bold mb-2">
+                {isAlreadyOptimized ? "Already Optimised" : "Ready"}
+              </h2>
+              <p className="text-muted-foreground mb-6 max-w-[270px] text-sm leading-relaxed">
+                {isAlreadyOptimized
+                  ? "This PDF is already well-compressed — likely an Adobe-exported or scanned document. You can still save or share the file below."
+                  : "Your PDF has been optimised. Save it to your device or share it directly."}
               </p>
 
               {/* Size comparison */}
-              <div className="bg-card border border-border rounded-2xl p-5 w-full max-w-xs flex items-center justify-between mb-6"
-                style={{ boxShadow: '0 1px 3px rgba(30,35,48,0.07)' }}>
+              <div
+                className="bg-card border border-border rounded-2xl p-5 w-full max-w-xs flex items-center justify-between mb-6"
+                style={{ boxShadow: '0 1px 3px rgba(30,35,48,0.07)' }}
+              >
                 <div className="text-center flex-1">
                   <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Original</p>
                   <p className="font-semibold text-lg">{formatFileSize(fileItem.file.size)}</p>
@@ -135,8 +161,18 @@ export default function CompressPDF() {
                   <ArrowRight size={18} />
                 </div>
                 <div className="text-center flex-1">
-                  <p className="text-xs text-primary uppercase tracking-wider mb-1">Compressed</p>
-                  <p className="font-semibold text-lg text-primary">{formatFileSize(resultBytes.length)}</p>
+                  <p
+                    className="text-xs uppercase tracking-wider mb-1"
+                    style={{ color: isAlreadyOptimized ? 'hsl(38 80% 45%)' : 'hsl(215 65% 45%)' }}
+                  >
+                    {isAlreadyOptimized ? "Processed" : "Compressed"}
+                  </p>
+                  <p
+                    className="font-semibold text-lg"
+                    style={{ color: isAlreadyOptimized ? 'hsl(38 80% 45%)' : 'hsl(215 65% 45%)' }}
+                  >
+                    {formatFileSize(resultBytes.length)}
+                  </p>
                 </div>
               </div>
 
@@ -220,6 +256,10 @@ export default function CompressPDF() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <div className="mt-auto pt-6 text-center">
+          <FeedbackLink />
+        </div>
       </main>
 
       {!resultBytes && fileItem && (

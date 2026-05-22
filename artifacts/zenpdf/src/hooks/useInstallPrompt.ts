@@ -10,7 +10,8 @@ interface BeforeInstallPromptEvent extends Event {
 const KEY_DISMISSED = "zenpdf-install-dismissed";
 const KEY_INSTALLED = "zenpdf-installed";
 const KEY_SESSIONS  = "zenpdf-session-count";
-const SESSION_THRESHOLD = 3; // show after this many sessions
+const SESSION_THRESHOLD  = 3;   // show after this many sessions
+const HOME_IDLE_DELAY_MS = 10_000; // 10 s idle on home screen
 
 /** True if the app is already running as an installed PWA. */
 function isStandalone(): boolean {
@@ -40,8 +41,8 @@ export function useInstallPrompt(): InstallPromptHandlers {
   const [showBanner, setShowBanner] = useState(false);
 
   // Guards — prevent double-showing or double-counting within a session
-  const sessionCounted  = useRef(false);
-  const bannerShown     = useRef(false);
+  const sessionCounted = useRef(false);
+  const bannerShown    = useRef(false);
 
   const tryShow = useCallback(() => {
     if (bannerShown.current || isSuppressed()) return;
@@ -67,12 +68,30 @@ export function useInstallPrompt(): InstallPromptHandlers {
     const count = Number(localStorage.getItem(KEY_SESSIONS) ?? 0) + 1;
     localStorage.setItem(KEY_SESSIONS, String(count));
 
-    // Not enough sessions yet — nothing to schedule
     if (count < SESSION_THRESHOLD) return;
 
-    // Delay slightly so the banner doesn't snap in on page load
     const t = setTimeout(tryShow, 2500);
     return () => clearTimeout(t);
+  }, [deferredPrompt, tryShow]);
+
+  // ── Home-screen idle: show after 10 s if user lingers on home ───────────────
+  // Home.tsx fires "zenpdf:home-idle" via a self-clearing setTimeout that
+  // is cancelled when the component unmounts, so this never fires off-page.
+  useEffect(() => {
+    if (!deferredPrompt) return;
+    let t: ReturnType<typeof setTimeout>;
+
+    const handler = () => {
+      if (isSuppressed() || bannerShown.current) return;
+      clearTimeout(t);
+      t = setTimeout(tryShow, HOME_IDLE_DELAY_MS);
+    };
+
+    window.addEventListener("zenpdf:home-idle", handler);
+    return () => {
+      window.removeEventListener("zenpdf:home-idle", handler);
+      clearTimeout(t);
+    };
   }, [deferredPrompt, tryShow]);
 
   // ── React to successful tool actions ────────────────────────────────────────

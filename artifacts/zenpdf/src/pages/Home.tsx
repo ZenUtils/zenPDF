@@ -1,8 +1,20 @@
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Copy, Image as ImageIcon, Minimize2, ShieldCheck } from "lucide-react";
+import { FeedbackLink } from "@/components/FeedbackLink";
 
 export default function Home() {
+  // Notify the install-prompt hook that the user is idling on the home screen.
+  // The dispatch is delayed so it never fires immediately on load, and the
+  // cleanup cancels it if the user navigates away before the delay expires.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("zenpdf:home-idle"));
+    }, 500); // short delay just to let the page finish painting
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
@@ -101,13 +113,12 @@ export default function Home() {
         </Link>
       </div>
       
-      <footer className="mt-12 text-center">
-        <div className="mt-10 flex flex-col items-center gap-2">
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-full shadow-sm">
-            <ShieldCheck size={15} className="text-primary flex-shrink-0" />
-            <span className="text-sm text-foreground font-medium">Works offline. Your files never leave your device.</span>
-          </div>
+      <footer className="mt-12 text-center flex flex-col items-center gap-4">
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-full shadow-sm">
+          <ShieldCheck size={15} className="text-primary flex-shrink-0" />
+          <span className="text-sm text-foreground font-medium">Works offline. Your files never leave your device.</span>
         </div>
+        <FeedbackLink />
       </footer>
     </motion.div>
   );

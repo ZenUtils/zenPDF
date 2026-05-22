@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, CheckCircle2, Download, Share2, Check } from "lucid
 import FileDropZone from "@/components/FileDropZone";
 import FileList from "@/components/FileList";
 import { Button } from "@/components/ui/button";
+import { FeedbackLink } from "@/components/FeedbackLink";
 import { mergePDFs } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -202,6 +203,10 @@ export default function MergePDF() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <div className="mt-auto pt-6 text-center">
+          <FeedbackLink />
+        </div>
       </main>
 
       {!resultBytes && items.length > 0 && (
