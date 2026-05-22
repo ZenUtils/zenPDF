@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 
 interface Props {
   show: boolean;
@@ -9,6 +11,16 @@ interface Props {
 }
 
 export function InstallBanner({ show, onInstall, onDismiss }: Props) {
+  // Track when the banner becomes visible
+  useEffect(() => {
+    if (show) track("install_banner_shown");
+  }, [show]);
+
+  const handleInstall = () => {
+    track("install_banner_clicked");
+    onInstall();
+  };
+
   return (
     <AnimatePresence>
       {show && (
@@ -54,7 +66,7 @@ export function InstallBanner({ show, onInstall, onDismiss }: Props) {
 
             {/* Install button */}
             <Button
-              onClick={onInstall}
+              onClick={handleInstall}
               size="sm"
               className="flex-shrink-0 rounded-lg font-semibold text-xs h-8 px-3 text-white"
               style={{

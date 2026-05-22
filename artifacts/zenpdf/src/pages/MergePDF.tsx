@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowLeft, Loader2, CheckCircle2, Download, Share2, Check } from "lucide-react";
@@ -9,6 +9,7 @@ import { FeedbackLink } from "@/components/FeedbackLink";
 import { mergePDFs } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
+import { track } from "@/lib/analytics";
 
 interface FileItem {
   id: string;
@@ -30,6 +31,8 @@ export default function MergePDF() {
   const { toast } = useToast();
 
   const FILENAME = 'merged-document.pdf';
+
+  useEffect(() => { track("tool_open_merge"); }, []);
 
   const handleFilesSelected = (files: File[]) => {
     const validFiles = files.filter(f => f.type === 'application/pdf');
@@ -54,6 +57,7 @@ export default function MergePDF() {
     try {
       const bytes = await mergePDFs(items.map(i => i.file));
       setResultBytes(bytes);
+      track("merge_completed");
       window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
       toast({
@@ -68,6 +72,7 @@ export default function MergePDF() {
 
   const handleSave = async () => {
     if (!resultBytes) return;
+    track("save_clicked");
     setIsSaving(true);
     try {
       await savePDF(resultBytes, FILENAME);
@@ -82,6 +87,7 @@ export default function MergePDF() {
 
   const handleShare = async () => {
     if (!resultBytes) return;
+    track("share_clicked");
     setIsSharing(true);
     try {
       await sharePDF(resultBytes, FILENAME);

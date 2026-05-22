@@ -9,6 +9,7 @@ import { FeedbackLink } from "@/components/FeedbackLink";
 import { imagesToPDF } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
+import { track } from "@/lib/analytics";
 
 interface FileItem {
   id: string;
@@ -31,6 +32,8 @@ export default function ImageToPDF() {
   const { toast } = useToast();
 
   const FILENAME = 'converted-images.pdf';
+
+  useEffect(() => { track("tool_open_image_to_pdf"); }, []);
 
   useEffect(() => {
     return () => {
@@ -72,6 +75,7 @@ export default function ImageToPDF() {
     try {
       const bytes = await imagesToPDF(items.map(i => i.file));
       setResultBytes(bytes);
+      track("image_to_pdf_completed");
       window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
       toast({
@@ -86,6 +90,7 @@ export default function ImageToPDF() {
 
   const handleSave = async () => {
     if (!resultBytes) return;
+    track("save_clicked");
     setIsSaving(true);
     try {
       await savePDF(resultBytes, FILENAME);
@@ -100,6 +105,7 @@ export default function ImageToPDF() {
 
   const handleShare = async () => {
     if (!resultBytes) return;
+    track("share_clicked");
     setIsSharing(true);
     try {
       await sharePDF(resultBytes, FILENAME);

@@ -1,8 +1,38 @@
 /**
- * App-wide configuration constants.
- * Change FEEDBACK_URL to point to your preferred feedback destination:
- *   - "mailto:feedback@zenpdf.app"    simple email link
- *   - "https://forms.gle/..."          Google Form
- *   - "https://github.com/.../issues"  GitHub issues
+ * App-wide configuration.
+ * All values here are safe to commit — no secrets, no tokens.
  */
+
+// ── Feedback ─────────────────────────────────────────────────────────────────
+// Change to a Google Form, GitHub issues link, or any URL you prefer.
 export const FEEDBACK_URL = "mailto:feedback@zenpdf.app";
+
+// ── Analytics ────────────────────────────────────────────────────────────────
+// Analytics are completely disabled when ANALYTICS_PROVIDER is "".
+// Only named UI events are tracked — no file names, file contents, user IDs,
+// IP addresses, or any PII. Fully compatible with offline-first PWA operation.
+//
+// How to enable:
+//
+//   Plausible (recommended — privacy-first, no cookies):
+//     1. Set ANALYTICS_PROVIDER = "plausible"
+//     2. Set ANALYTICS_DOMAIN   = "yourdomain.com"
+//     3. Add to index.html <head>:
+//          <script defer data-domain="yourdomain.com"
+//                  src="https://plausible.io/js/script.js"></script>
+//
+//   Google Analytics 4:
+//     1. Set ANALYTICS_PROVIDER = "ga4"
+//     2. Set TRACKING_ID        = "G-XXXXXXXXXX"
+//     3. Add to index.html <head>:
+//          <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+//          <script>
+//            window.dataLayer = window.dataLayer || [];
+//            function gtag(){dataLayer.push(arguments);}
+//            gtag('js', new Date()); gtag('config', 'G-XXXXXXXXXX');
+//          </script>
+//
+// Leave all three empty to keep analytics off.
+export const ANALYTICS_PROVIDER: "plausible" | "ga4" | "" = "";
+export const ANALYTICS_DOMAIN = ""; // Plausible: e.g. "zenpdf.app"
+export const TRACKING_ID      = ""; // GA4:       e.g. "G-XXXXXXXXXX"

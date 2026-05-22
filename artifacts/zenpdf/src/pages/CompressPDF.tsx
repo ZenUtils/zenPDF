@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowLeft, Loader2, CheckCircle2, ArrowRight, FileText, Download, Share2, Check, Info } from "lucide-react";
@@ -8,6 +8,7 @@ import { FeedbackLink } from "@/components/FeedbackLink";
 import { compressPDF, formatFileSize } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
+import { track } from "@/lib/analytics";
 
 interface FileItem {
   id: string;
@@ -27,6 +28,8 @@ export default function CompressPDF() {
   const [isSharing, setIsSharing] = useState(false);
   const [savedConfirm, setSavedConfirm] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => { track("tool_open_compress"); }, []);
 
   const resultFilename = fileItem ? `compressed-${fileItem.file.name}` : 'compressed.pdf';
 
@@ -53,6 +56,7 @@ export default function CompressPDF() {
     try {
       const bytes = await compressPDF(fileItem.file);
       setResultBytes(bytes);
+      track("compress_completed");
       window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
       toast({
@@ -67,6 +71,7 @@ export default function CompressPDF() {
 
   const handleSave = async () => {
     if (!resultBytes) return;
+    track("save_clicked");
     setIsSaving(true);
     try {
       await savePDF(resultBytes, resultFilename);
@@ -81,6 +86,7 @@ export default function CompressPDF() {
 
   const handleShare = async () => {
     if (!resultBytes) return;
+    track("share_clicked");
     setIsSharing(true);
     try {
       await sharePDF(resultBytes, resultFilename);

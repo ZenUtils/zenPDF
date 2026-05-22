@@ -3,12 +3,14 @@ import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Copy, Image as ImageIcon, Minimize2, ShieldCheck } from "lucide-react";
 import { FeedbackLink } from "@/components/FeedbackLink";
+import { track } from "@/lib/analytics";
 
 export default function Home() {
   // Notify the install-prompt hook that the user is idling on the home screen.
   // The dispatch is delayed so it never fires immediately on load, and the
   // cleanup cancels it if the user navigates away before the delay expires.
   useEffect(() => {
+    track("home_view");
     const t = setTimeout(() => {
       window.dispatchEvent(new CustomEvent("zenpdf:home-idle"));
     }, 500); // short delay just to let the page finish painting
