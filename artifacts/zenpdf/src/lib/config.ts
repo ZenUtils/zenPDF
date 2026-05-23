@@ -38,6 +38,6 @@ export const FEEDBACK_EMAIL = "feedback@zenpdf.app";
 //          </script>
 //
 // Leave all three empty to keep analytics off.
-export const ANALYTICS_PROVIDER: "plausible" | "ga4" | "" = "";
+export const ANALYTICS_PROVIDER: "plausible" | "ga4" | "" = "ga4";
 export const ANALYTICS_DOMAIN = ""; // Plausible: e.g. "zenpdf.app"
-export const TRACKING_ID      = ""; // GA4:       e.g. "G-XXXXXXXXXX"
+export const TRACKING_ID      = "G-LP0BHMG78Y"; // GA4 Measurement ID
