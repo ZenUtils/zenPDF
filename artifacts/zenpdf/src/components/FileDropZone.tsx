@@ -41,8 +41,11 @@ export default function FileDropZone({
   }, [onFilesSelected]);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const files = Array.from(e.target.files);
+    const fileList = e.target.files;
+    console.log("[FileDropZone] onChange fired, files:", fileList?.length ?? 0);
+    if (fileList && fileList.length > 0) {
+      const files = Array.from(fileList);
+      console.log("[FileDropZone] passing files to handler:", files.map(f => `${f.name} (${f.type})`));
       onFilesSelected(files);
       // Reset so the same file can be re-selected
       e.target.value = "";

@@ -35,7 +35,12 @@ export default function MergePDF() {
   useEffect(() => { track("tool_open_merge"); }, []);
 
   const handleFilesSelected = (files: File[]) => {
-    const validFiles = files.filter(f => f.type === 'application/pdf');
+    console.log("[MergePDF] handleFilesSelected called with", files.length, "file(s)");
+    // Accept by extension too — Android Chrome may report blank MIME type for PDFs
+    const validFiles = files.filter(
+      f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
+    console.log("[MergePDF] valid PDF files:", validFiles.length);
     if (validFiles.length < files.length) {
       toast({
         title: "Invalid files skipped",
@@ -210,7 +215,7 @@ export default function MergePDF() {
             >
               <FileDropZone
                 onFilesSelected={handleFilesSelected}
-                accept="application/pdf"
+                accept=".pdf,application/pdf"
                 multiple
                 label="Add PDFs to merge"
               />

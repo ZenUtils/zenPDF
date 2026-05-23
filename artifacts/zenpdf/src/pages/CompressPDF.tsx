@@ -41,7 +41,12 @@ export default function CompressPDF() {
   const isAlreadyOptimized = savingsRatio < 0.03;
 
   const handleFilesSelected = (files: File[]) => {
-    const validFile = files.find(f => f.type === 'application/pdf');
+    console.log("[CompressPDF] handleFilesSelected called with", files.length, "file(s)");
+    // Accept by extension too — Android Chrome may report blank MIME type for PDFs
+    const validFile = files.find(
+      f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
+    console.log("[CompressPDF] valid PDF file found:", validFile?.name ?? "none");
     if (!validFile) {
       toast({ title: "Invalid file", description: "Please select a PDF file.", variant: "destructive" });
       return;
@@ -252,7 +257,7 @@ export default function CompressPDF() {
               {!fileItem ? (
                 <FileDropZone
                   onFilesSelected={handleFilesSelected}
-                  accept="application/pdf"
+                  accept=".pdf,application/pdf"
                   label="Select a PDF to compress"
                 />
               ) : (
