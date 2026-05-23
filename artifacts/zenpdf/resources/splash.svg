@@ -1,17 +1,35 @@
 <svg width="2732" height="2732" viewBox="0 0 2732 2732" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Background -->
   <rect width="2732" height="2732" fill="#f3f4f7"/>
-  <!-- Centered icon -->
-  <g transform="translate(1116, 1116)">
+  <!-- Centered icon tile (500×500, same proportions as app icon) -->
+  <g transform="translate(1116,1116)">
     <rect width="500" height="500" rx="110" fill="url(#bg)"/>
-    <path d="M140 146H360L152 354H360" stroke="white" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Document body -->
+    <path d="M141,98 H301 L361,157 V403 H141 Z" fill="white"/>
+    <!-- Fold flap -->
+    <path d="M301,98 H361 V157 Z" fill="url(#fold)"/>
+    <!-- Fold crease -->
+    <line x1="301" y1="98" x2="301" y2="157" stroke="#b8d4ee" stroke-width="2"/>
+    <line x1="301" y1="157" x2="361" y2="157" stroke="#b8d4ee" stroke-width="2"/>
+    <!-- Z mark -->
+    <path d="M172,165 H329 L177,333 H331"
+          stroke="#1a3f7a" stroke-width="31"
+          stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <!-- App name -->
-  <text x="1366" y="1720" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="72" font-weight="600" fill="#1e2330" letter-spacing="-1">ZenPDF</text>
+  <text x="1366" y="1720"
+        text-anchor="middle"
+        font-family="Inter, -apple-system, sans-serif"
+        font-size="72" font-weight="600"
+        fill="#1e2330" letter-spacing="-1">ZenPDF</text>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#3b82c4"/>
       <stop offset="100%" stop-color="#1e4f8a"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="301" y1="98" x2="361" y2="157" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c8dff5"/>
+      <stop offset="100%" stop-color="#9dc0e8"/>
     </linearGradient>
   </defs>
 </svg>

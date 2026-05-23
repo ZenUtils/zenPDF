@@ -1,12 +1,25 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background -->
-  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-  <!-- Z mark -->
-  <path d="M288 300H736L312 724H736" stroke="white" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Background (no rx — Capacitor applies its own platform rounding) -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- Page body with folded top-right corner -->
+  <path d="M288,200 H616 L736,320 V824 H288 Z" fill="white"/>
+  <!-- Fold flap -->
+  <path d="M616,200 H736 V320 Z" fill="url(#fold)"/>
+  <!-- Fold crease lines -->
+  <line x1="616" y1="200" x2="616" y2="320" stroke="#b8d4ee" stroke-width="4"/>
+  <line x1="616" y1="320" x2="736" y2="320" stroke="#b8d4ee" stroke-width="4"/>
+  <!-- Z mark in dark navy, printed on the page -->
+  <path d="M352,336 H672 L362,680 H676"
+        stroke="#1a3f7a" stroke-width="64"
+        stroke-linecap="round" stroke-linejoin="round"/>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#3b82c4"/>
       <stop offset="100%" stop-color="#1e4f8a"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="616" y1="200" x2="736" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c8dff5"/>
+      <stop offset="100%" stop-color="#9dc0e8"/>
     </linearGradient>
   </defs>
 </svg>

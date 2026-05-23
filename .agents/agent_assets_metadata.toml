@@ -24,3 +24,27 @@ id = "auTMXfqGC1GNwcMGsRCFI"
 uri = "file://screenshots/play-store/4-compress.png"
 type = "image"
 title = "Screenshot 4 — Compress PDF"
+
+[[outputs]]
+id = "rNx1uad5_Wb0UpCrhTb2k"
+uri = "file://artifacts/zenpdf/public/icon-512.png"
+type = "image"
+title = "ZenPDF App Icon (512×512)"
+
+[[outputs]]
+id = "pmz2nfxp8d8v0mtibE-dZ"
+uri = "file://artifacts/zenpdf/public/icon-192.png"
+type = "image"
+title = "ZenPDF App Icon (192×192)"
+
+[[outputs]]
+id = "lTDjILSYJJ1x3vXxb2FcU"
+uri = "file://artifacts/zenpdf/public/icon-maskable-512.png"
+type = "image"
+title = "ZenPDF Maskable Icon (512×512)"
+
+[[outputs]]
+id = "mvAvresv1GEZR7YFY0TnH"
+uri = "file://artifacts/zenpdf/public/apple-touch-icon.png"
+type = "image"
+title = "Apple Touch Icon (180×180)"
