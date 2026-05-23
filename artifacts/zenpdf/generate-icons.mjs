@@ -1,78 +1,75 @@
 /**
- * Generates PWA icon PNGs from SVG source using sharp.
+ * Generates PWA icon PNGs from the uploaded source image using sharp.
  * Run once: node generate-icons.mjs
  *
- * Design: blue/graphite gradient background, white document page with
- * folded top-right corner, dark navy Z mark on the page face.
+ * Source: attached_assets — 1254×1254 RGB PNG with black corners.
+ *
+ * Standard icons  — source resized directly (platform rounds corners).
+ * Maskable icons  — source at 72 % scale composited on a full-bleed blue
+ *                   gradient so all artwork stays inside the 80 % safe zone.
  */
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { copyFileSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT = join(__dirname, 'public');
+const ROOT    = join(__dirname, '../..');          // workspace root
+const SRC     = join(ROOT, 'attached_assets/file_000000007ab8720cae1e960d3b6465f1_1779501441349.png');
+const OUT     = join(__dirname, 'public');
+const RES     = join(__dirname, 'resources');
 
-// ── Shared SVG fragments ───────────────────────────────────────────────────
-// Document + Z artwork drawn on a 1024×1024 canvas.
-// The document sits at x:288–736, y:200–824.
-// Fold depth: 120px from the top-right corner.
-const ARTWORK = `
-  <!-- Page body (folded top-right corner) -->
-  <path d="M288,200 H616 L736,320 V824 H288 Z" fill="white"/>
-  <!-- Fold flap — subtle light-blue triangle to show depth -->
-  <path d="M616,200 H736 V320 Z" fill="url(#fold)"/>
-  <!-- Fold crease lines -->
-  <line x1="616" y1="200" x2="616" y2="320" stroke="#b8d4ee" stroke-width="4"/>
-  <line x1="616" y1="320" x2="736" y2="320" stroke="#b8d4ee" stroke-width="4"/>
-  <!-- Z mark in dark navy, "printed" on the page -->
-  <path d="M352,336 H672 L362,680 H676"
-        stroke="#1a3f7a" stroke-width="64"
-        stroke-linecap="round" stroke-linejoin="round"/>
-`;
-
-const DEFS = `
+// ── Maskable background ────────────────────────────────────────────────────
+// Full-bleed gradient that matches the icon's own background colours.
+const maskableBgSvg = (size) => `
+<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"
+     fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82c4"/>
-      <stop offset="100%" stop-color="#1e4f8a"/>
-    </linearGradient>
-    <!-- Fold flap: slightly lighter blue to suggest paper depth -->
-    <linearGradient id="fold" x1="616" y1="200" x2="736" y2="320" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c8dff5"/>
-      <stop offset="100%" stop-color="#9dc0e8"/>
-    </linearGradient>
+    <radialGradient id="g" cx="42%" cy="35%" r="70%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#4590d6"/>
+      <stop offset="60%"  stop-color="#2563a8"/>
+      <stop offset="100%" stop-color="#1a3d8a"/>
+    </radialGradient>
   </defs>
-`;
+  <rect width="${size}" height="${size}" fill="url(#g)"/>
+</svg>`.trim();
 
-// Standard PWA icon — rounded-square background
-const ICON_SVG = `<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-  ${ARTWORK}
-  ${DEFS}
-</svg>`;
-
-// Maskable — full-bleed background, artwork scaled to 70% inside safe zone
-const MASKABLE_SVG = `<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <g transform="translate(153.6,153.6) scale(0.7)">
-    ${ARTWORK}
-  </g>
-  ${DEFS}
-</svg>`;
-
-const icons = [
-  { name: 'icon-192.png',          size: 192, svg: ICON_SVG },
-  { name: 'icon-512.png',          size: 512, svg: ICON_SVG },
-  { name: 'icon-maskable-192.png', size: 192, svg: MASKABLE_SVG },
-  { name: 'icon-maskable-512.png', size: 512, svg: MASKABLE_SVG },
-  { name: 'apple-touch-icon.png',  size: 180, svg: ICON_SVG },
-];
-
-for (const { name, size, svg } of icons) {
-  await sharp(Buffer.from(svg))
-    .resize(size, size)
+async function makeStandard(targetSize, outName) {
+  await sharp(SRC)
+    .resize(targetSize, targetSize, { fit: 'cover' })
     .png({ compressionLevel: 9 })
-    .toFile(join(OUT, name));
-  console.log(`✓ ${name} (${size}×${size})`);
+    .toFile(join(OUT, outName));
+  console.log(`✓ ${outName} (${targetSize}×${targetSize})`);
 }
+
+async function makeMaskable(targetSize, outName) {
+  // Scale the source artwork to 72 % — content sits well inside 80 % safe zone
+  const artSize = Math.round(targetSize * 0.72);
+  const padding = Math.round((targetSize - artSize) / 2);
+
+  const artwork = await sharp(SRC)
+    .resize(artSize, artSize, { fit: 'cover' })
+    .png()
+    .toBuffer();
+
+  await sharp(Buffer.from(maskableBgSvg(targetSize)))
+    .composite([{ input: artwork, top: padding, left: padding }])
+    .resize(targetSize, targetSize)
+    .png({ compressionLevel: 9 })
+    .toFile(join(OUT, outName));
+  console.log(`✓ ${outName} (${targetSize}×${targetSize}) [maskable]`);
+}
+
+// ── Generate all icons ─────────────────────────────────────────────────────
+await makeStandard(192, 'icon-192.png');
+await makeStandard(512, 'icon-512.png');
+await makeStandard(180, 'apple-touch-icon.png');
+await makeMaskable(192, 'icon-maskable-192.png');
+await makeMaskable(512, 'icon-maskable-512.png');
+
+// ── Copy source to resources/ for Capacitor ───────────────────────────────
+copyFileSync(SRC, join(RES, 'icon-source.png'));
+console.log('✓ resources/icon-source.png (Capacitor source copy)');
+
+// Update resources/icon.svg to document the change
 console.log('Done — all icons written to public/');
