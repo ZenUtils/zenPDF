@@ -1,17 +1,25 @@
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="7" fill="url(#bg)"/>
-  <!-- Document body with folded corner -->
-  <path d="M7,5 H20 L25,10 V27 H7 Z" fill="white"/>
-  <!-- Fold flap -->
-  <path d="M20,5 H25 V10 Z" fill="#9dc0e8"/>
-  <!-- Z mark (dark navy on white page) -->
-  <path d="M10,10.5 H21 L10.5,21.5 H21.5"
-        stroke="#1a3f7a" stroke-width="2.2"
-        stroke-linecap="round" stroke-linejoin="round"/>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82c4"/>
-      <stop offset="100%" stop-color="#1e4f8a"/>
-    </linearGradient>
+    <radialGradient id="bg" cx="42%" cy="35%" r="72%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#4a9ae8"/>
+      <stop offset="55%"  stop-color="#2563a8"/>
+      <stop offset="100%" stop-color="#1a3d8a"/>
+    </radialGradient>
   </defs>
+  <!-- Rounded background — matches app icon -->
+  <rect width="32" height="32" rx="7" fill="url(#bg)"/>
+  <!-- Document body -->
+  <rect x="7" y="5" width="14" height="18" rx="1.5" fill="white" opacity="0.95"/>
+  <!-- Page-curl triangle (top-right of doc) -->
+  <path d="M17 5 L21 5 L21 9 Z" fill="#c8daf5"/>
+  <path d="M17 5 L21 9 H17 Z" fill="white" opacity="0.95"/>
+  <!-- Bold Z letterform (dark navy) -->
+  <path d="M9.5 9.5 H16.5 L9.5 18 H16.5"
+        stroke="#1a3d7e" stroke-width="1.9"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- PDF badge (bottom-right) -->
+  <rect x="17" y="18" width="9" height="6" rx="1.5" fill="#2563a8"/>
+  <text x="21.5" y="22.7" text-anchor="middle"
+        font-family="Arial,sans-serif" font-weight="700" font-size="3.6"
+        fill="white" letter-spacing="0">PDF</text>
 </svg>

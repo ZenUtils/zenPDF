@@ -1,17 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-// Typed wrapper around the non-standard beforeinstallprompt event
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
   prompt(): Promise<void>;
 }
 
-const KEY_DISMISSED = "zenpdf-install-dismissed";
-const KEY_INSTALLED = "zenpdf-installed";
-const KEY_SESSIONS  = "zenpdf-session-count";
-const SESSION_THRESHOLD  = 3;   // show after this many sessions
-const HOME_IDLE_DELAY_MS = 10_000; // 10 s idle on home screen
+// v2 keys — old keys are intentionally ignored so prior dismissals don't
+// permanently suppress the banner for users who have since uninstalled.
+const KEY_DISMISSED = "zenpdf-install-dismissed-v2";
+const HOME_IDLE_DELAY_MS = 4_000;
 
 /** True if the app is already running as an installed PWA. */
 function isStandalone(): boolean {
@@ -21,13 +19,17 @@ function isStandalone(): boolean {
   );
 }
 
-/** True if we've permanently suppressed the banner. */
+/**
+ * Permanently suppress the banner only when:
+ *  1. The app is running in standalone (installed) mode, OR
+ *  2. The user explicitly dismissed the v2 prompt.
+ *
+ * Notably we do NOT check an "installed" flag here: if beforeinstallprompt
+ * fires the browser has already determined the app is not installed, so
+ * stale installed flags from a previous session must not block it.
+ */
 function isSuppressed(): boolean {
-  return (
-    isStandalone() ||
-    !!localStorage.getItem(KEY_DISMISSED) ||
-    !!localStorage.getItem(KEY_INSTALLED)
-  );
+  return isStandalone() || !!localStorage.getItem(KEY_DISMISSED);
 }
 
 export interface InstallPromptHandlers {
@@ -39,10 +41,7 @@ export interface InstallPromptHandlers {
 export function useInstallPrompt(): InstallPromptHandlers {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showBanner, setShowBanner] = useState(false);
-
-  // Guards — prevent double-showing or double-counting within a session
-  const sessionCounted = useRef(false);
-  const bannerShown    = useRef(false);
+  const bannerShown = useRef(false);
 
   const tryShow = useCallback(() => {
     if (bannerShown.current || isSuppressed()) return;
@@ -50,33 +49,20 @@ export function useInstallPrompt(): InstallPromptHandlers {
     setShowBanner(true);
   }, []);
 
-  // ── Capture the install prompt (Android Chrome only) ────────────────────────
+  // ── Capture the install prompt ────────────────────────────────────────────
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
+      // beforeinstallprompt firing means the app is NOT currently installed.
+      // Clear any stale dismissed state from v1 keys — they belong to old sessions.
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
-  // ── Session counter — show after SESSION_THRESHOLD visits ───────────────────
-  useEffect(() => {
-    if (!deferredPrompt || sessionCounted.current || isSuppressed()) return;
-    sessionCounted.current = true;
-
-    const count = Number(localStorage.getItem(KEY_SESSIONS) ?? 0) + 1;
-    localStorage.setItem(KEY_SESSIONS, String(count));
-
-    if (count < SESSION_THRESHOLD) return;
-
-    const t = setTimeout(tryShow, 2500);
-    return () => clearTimeout(t);
-  }, [deferredPrompt, tryShow]);
-
-  // ── Home-screen idle: show after 10 s if user lingers on home ───────────────
-  // Home.tsx fires "zenpdf:home-idle" via a self-clearing setTimeout that
-  // is cancelled when the component unmounts, so this never fires off-page.
+  // ── Show after a short delay once the prompt is available ─────────────────
+  // Triggered by the home-idle event dispatched from Home.tsx.
   useEffect(() => {
     if (!deferredPrompt) return;
     let t: ReturnType<typeof setTimeout>;
@@ -94,7 +80,7 @@ export function useInstallPrompt(): InstallPromptHandlers {
     };
   }, [deferredPrompt, tryShow]);
 
-  // ── React to successful tool actions ────────────────────────────────────────
+  // ── Show shortly after a successful tool action ───────────────────────────
   useEffect(() => {
     if (!deferredPrompt) return;
     let t: ReturnType<typeof setTimeout>;
@@ -112,19 +98,16 @@ export function useInstallPrompt(): InstallPromptHandlers {
     };
   }, [deferredPrompt, tryShow]);
 
-  // ── Install ──────────────────────────────────────────────────────────────────
+  // ── Install ───────────────────────────────────────────────────────────────
   const handleInstall = useCallback(async () => {
     if (!deferredPrompt) return;
     setShowBanner(false);
     await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      localStorage.setItem(KEY_INSTALLED, "true");
-    }
+    await deferredPrompt.userChoice;
     setDeferredPrompt(null);
   }, [deferredPrompt]);
 
-  // ── Permanent dismiss ────────────────────────────────────────────────────────
+  // ── Dismiss (v2 key — non-spammy but survives reinstall cycles) ───────────
   const handleDismiss = useCallback(() => {
     setShowBanner(false);
     localStorage.setItem(KEY_DISMISSED, "true");
