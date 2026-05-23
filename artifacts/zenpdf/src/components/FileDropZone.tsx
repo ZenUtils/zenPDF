@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useId } from "react";
 import { UploadCloud, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +19,7 @@ export default function FileDropZone({
 }: FileDropZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -44,23 +45,23 @@ export default function FileDropZone({
       const files = Array.from(e.target.files);
       onFilesSelected(files);
       // Reset so the same file can be re-selected
-      if (inputRef.current) inputRef.current.value = '';
+      e.target.value = "";
     }
   }, [onFilesSelected]);
 
-  const handleClick = useCallback(() => {
-    inputRef.current?.click();
-  }, []);
-
   return (
-    <div
-      onClick={handleClick}
+    <label
+      htmlFor={inputId}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' || e.key === ' ' ? handleClick() : undefined}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          inputRef.current?.click();
+        }
+      }}
       aria-label={label}
       data-testid="file-drop-zone"
       className={cn(
@@ -73,17 +74,17 @@ export default function FileDropZone({
     >
       <input
         ref={inputRef}
+        id={inputId}
         type="file"
         accept={accept}
         multiple={multiple}
         onChange={handleFileSelect}
-        className="hidden"
-        aria-hidden="true"
+        className="sr-only"
       />
-      <div className="flex flex-col items-center gap-4 text-center">
+      <div className="flex flex-col items-center gap-4 text-center pointer-events-none">
         <div
           className="p-4 rounded-full text-primary"
-          style={{ background: 'linear-gradient(135deg, hsl(215 65% 96%), hsl(215 65% 90%))' }}
+          style={{ background: "linear-gradient(135deg, hsl(215 65% 96%), hsl(215 65% 90%))" }}
         >
           <UploadCloud size={32} strokeWidth={1.5} />
         </div>
@@ -98,6 +99,6 @@ export default function FileDropZone({
           </span>
         </div>
       </div>
-    </div>
+    </label>
   );
 }

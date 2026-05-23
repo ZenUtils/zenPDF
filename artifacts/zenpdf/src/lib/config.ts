@@ -4,8 +4,13 @@
  */
 
 // ── Feedback ─────────────────────────────────────────────────────────────────
-// Change to a Google Form, GitHub issues link, or any URL you prefer.
-export const FEEDBACK_URL = "mailto:feedback@zenpdf.app";
+// FEEDBACK_ENDPOINT: POST endpoint that accepts { message, email } JSON body.
+// e.g. a Google Apps Script web app, Formspree, or any serverless function.
+// Leave empty to show the fallback email instead.
+export const FEEDBACK_ENDPOINT = "";
+
+// Fallback email shown when FEEDBACK_ENDPOINT is not configured.
+export const FEEDBACK_EMAIL = "feedback@zenpdf.app";
 
 // ── Analytics ────────────────────────────────────────────────────────────────
 // Analytics are completely disabled when ANALYTICS_PROVIDER is "".

@@ -10,6 +10,7 @@ import { imagesToPDF } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
 import { track } from "@/lib/analytics";
+import { generateFilename, sanitizeFilename } from "@/lib/filename-utils";
 
 interface FileItem {
   id: string;
@@ -29,9 +30,8 @@ export default function ImageToPDF() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [savedConfirm, setSavedConfirm] = useState(false);
+  const [filename, setFilename] = useState("");
   const { toast } = useToast();
-
-  const FILENAME = 'converted-images.pdf';
 
   useEffect(() => { track("tool_open_image_to_pdf"); }, []);
 
@@ -75,6 +75,7 @@ export default function ImageToPDF() {
     try {
       const bytes = await imagesToPDF(items.map(i => i.file));
       setResultBytes(bytes);
+      setFilename(generateFilename("images"));
       track("image_to_pdf_completed");
       window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
@@ -88,12 +89,14 @@ export default function ImageToPDF() {
     }
   };
 
+  const getFilename = () => sanitizeFilename(filename || generateFilename("images"));
+
   const handleSave = async () => {
     if (!resultBytes) return;
     track("save_clicked");
     setIsSaving(true);
     try {
-      await savePDF(resultBytes, FILENAME);
+      await savePDF(resultBytes, getFilename());
       setSavedConfirm(true);
       setTimeout(() => setSavedConfirm(false), 2500);
     } catch {
@@ -108,7 +111,7 @@ export default function ImageToPDF() {
     track("share_clicked");
     setIsSharing(true);
     try {
-      await sharePDF(resultBytes, FILENAME);
+      await sharePDF(resultBytes, getFilename());
     } catch {
       // Share cancelled or unavailable — silent
     } finally {
@@ -121,6 +124,7 @@ export default function ImageToPDF() {
     setItems([]);
     setResultBytes(null);
     setSavedConfirm(false);
+    setFilename("");
   };
 
   return (
@@ -154,11 +158,28 @@ export default function ImageToPDF() {
                 <CheckCircle2 size={40} />
               </div>
               <h2 className="text-2xl font-bold mb-2">Ready</h2>
-              <p className="text-muted-foreground mb-8 max-w-[260px] text-sm leading-relaxed">
+              <p className="text-muted-foreground mb-6 max-w-[260px] text-sm leading-relaxed">
                 Your images have been combined into a PDF. Save it to your device or share it directly.
               </p>
 
               <div className="w-full max-w-xs flex flex-col gap-3">
+                {/* Filename input */}
+                <div className="flex flex-col gap-1.5 text-left mb-1">
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider" htmlFor="images-filename">
+                    File name
+                  </label>
+                  <input
+                    id="images-filename"
+                    type="text"
+                    value={filename}
+                    onChange={(e) => setFilename(e.target.value)}
+                    onBlur={() => setFilename(sanitizeFilename(filename || generateFilename("images")))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    spellCheck={false}
+                    autoCapitalize="none"
+                  />
+                </div>
+
                 <Button
                   onClick={handleSave}
                   disabled={isSaving || isSharing}

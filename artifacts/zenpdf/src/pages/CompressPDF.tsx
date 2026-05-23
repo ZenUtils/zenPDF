@@ -9,6 +9,7 @@ import { compressPDF, formatFileSize } from "@/lib/pdf-utils";
 import { savePDF, sharePDF } from "@/lib/native-utils";
 import { useToast } from "@/hooks/use-toast";
 import { track } from "@/lib/analytics";
+import { generateFilename, sanitizeFilename } from "@/lib/filename-utils";
 
 interface FileItem {
   id: string;
@@ -27,11 +28,10 @@ export default function CompressPDF() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [savedConfirm, setSavedConfirm] = useState(false);
+  const [filename, setFilename] = useState("");
   const { toast } = useToast();
 
   useEffect(() => { track("tool_open_compress"); }, []);
-
-  const resultFilename = fileItem ? `compressed-${fileItem.file.name}` : 'compressed.pdf';
 
   // True when the output is within 3 % of the original — PDF was already compressed.
   const savingsRatio =
@@ -56,6 +56,7 @@ export default function CompressPDF() {
     try {
       const bytes = await compressPDF(fileItem.file);
       setResultBytes(bytes);
+      setFilename(generateFilename("compressed"));
       track("compress_completed");
       window.dispatchEvent(new CustomEvent("zenpdf:success"));
     } catch {
@@ -69,12 +70,14 @@ export default function CompressPDF() {
     }
   };
 
+  const getFilename = () => sanitizeFilename(filename || generateFilename("compressed"));
+
   const handleSave = async () => {
     if (!resultBytes) return;
     track("save_clicked");
     setIsSaving(true);
     try {
-      await savePDF(resultBytes, resultFilename);
+      await savePDF(resultBytes, getFilename());
       setSavedConfirm(true);
       setTimeout(() => setSavedConfirm(false), 2500);
     } catch {
@@ -89,7 +92,7 @@ export default function CompressPDF() {
     track("share_clicked");
     setIsSharing(true);
     try {
-      await sharePDF(resultBytes, resultFilename);
+      await sharePDF(resultBytes, getFilename());
     } catch {
       // Share cancelled or unavailable — silent
     } finally {
@@ -101,6 +104,7 @@ export default function CompressPDF() {
     setFileItem(null);
     setResultBytes(null);
     setSavedConfirm(false);
+    setFilename("");
   };
 
   return (
@@ -128,7 +132,6 @@ export default function CompressPDF() {
               className="flex flex-col items-center justify-center flex-1 text-center py-10"
             >
               {isAlreadyOptimized ? (
-                /* ── Already-optimised state ── */
                 <div
                   className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
                   style={{ background: 'linear-gradient(135deg, hsl(38 92% 95%), hsl(38 92% 86%))', color: 'hsl(38 80% 45%)' }}
@@ -136,7 +139,6 @@ export default function CompressPDF() {
                   <Info size={40} />
                 </div>
               ) : (
-                /* ── Successful compression state ── */
                 <div
                   className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
                   style={{ background: 'linear-gradient(135deg, hsl(215 65% 94%), hsl(215 65% 85%))', color: 'hsl(215 65% 45%)' }}
@@ -183,6 +185,23 @@ export default function CompressPDF() {
               </div>
 
               <div className="w-full max-w-xs flex flex-col gap-3">
+                {/* Filename input */}
+                <div className="flex flex-col gap-1.5 text-left mb-1">
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider" htmlFor="compress-filename">
+                    File name
+                  </label>
+                  <input
+                    id="compress-filename"
+                    type="text"
+                    value={filename}
+                    onChange={(e) => setFilename(e.target.value)}
+                    onBlur={() => setFilename(sanitizeFilename(filename || generateFilename("compressed")))}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    spellCheck={false}
+                    autoCapitalize="none"
+                  />
+                </div>
+
                 <Button
                   onClick={handleSave}
                   disabled={isSaving || isSharing}
